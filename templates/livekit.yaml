@@ -1,0 +1,17 @@
+port: 7880
+bind_addresses: ["127.0.0.1"]
+rtc:
+  node_ip: "{public}"
+  use_external_ip: false
+  enable_loopback_candidate: {local_only}
+  ips:
+    includes: ["{local}/32"]
+  tcp_port: {tcp}
+  udp_port: 7882
+keys:
+  matrix: "{key}"
+room:
+  auto_create: false
+webhook:
+  api_key: matrix
+  urls: ["http://127.0.0.1:8080/sfu_webhook"]

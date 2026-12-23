@@ -1,0 +1,40 @@
+server_name: "{server}"
+public_baseurl: {base}/
+report_stats: false
+enable_registration: false
+registration_shared_secret: "{registration}"
+macaroon_secret_key: "{macaroon}"
+signing_key_path: /data/server.signing.key
+media_store_path: /data/media
+max_upload_size: {upload}M
+database:
+  name: sqlite3
+  args:
+    database: /data/homeserver.db
+listeners:
+  - port: 18008
+    type: http
+    bind_addresses: ['127.0.0.1']
+    x_forwarded: true
+    resources:
+      - names: [client, media]
+federation_domain_whitelist: []
+turn_uris:
+  - turn:{domain}:3478?transport=udp
+  - turn:{domain}:3478?transport=tcp
+turn_shared_secret: "{shared}"
+turn_user_lifetime: 1h
+turn_allow_guests: false
+app_service_config_files: [/config/registration.yaml]
+experimental_features:
+  msc4143_enabled: true
+  msc4502_enabled: true
+  msc4512_enabled: true
+matrix_rtc:
+  transports:
+    - type: m.livekit
+      url: "{sfu}"
+  advertise_msc4195_stable: true
+max_event_delay_duration: 24h
+rc_message: {{per_second: 0.5, burst_count: 30}}
+rc_delayed_event_mgmt: {{per_second: 1, burst_count: 20}}

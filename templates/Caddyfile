@@ -1,0 +1,18 @@
+{{
+    admin off
+    {options}
+}}
+{base} {{
+    bind {local}
+    {tls}
+    handle_path /livekit/* {{
+        reverse_proxy 127.0.0.1:7880
+    }}
+    @matrix path /_matrix/* /.well-known/matrix/client
+    handle @matrix {{
+        reverse_proxy 127.0.0.1:18008
+    }}
+    handle {{
+        reverse_proxy 127.0.0.1:18082
+    }}
+}}

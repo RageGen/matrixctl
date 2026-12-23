@@ -1,0 +1,31 @@
+services:
+  synapse:
+    image: docker.io/matrixdotorg/synapse:v1.167.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 991:991 /data && exec /start.py run"]
+    environment:
+      SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
+    volumes:
+      - matrix:/data
+      - ./private/homeserver.yaml:/config/homeserver.yaml:ro,Z
+  turn:
+    image: docker.io/coturn/coturn:4
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["turnserver"]
+    command: ["-c", "/etc/turnserver.conf"]
+    volumes:
+      - ./private/turnserver.conf:/etc/turnserver.conf:ro,Z
+  proxy:
+    image: docker.io/library/caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./private/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - certificates:/data
+volumes:
+  matrix: {}
+  certificates: {}

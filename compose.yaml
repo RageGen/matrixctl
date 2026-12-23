@@ -1,0 +1,60 @@
+services:
+  synapse:
+    image: docker.io/matrixdotorg/synapse:v1.167.1
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["chown 991:991 /data && exec /start.py run"]
+    environment:
+      SYNAPSE_CONFIG_PATH: /config/homeserver.yaml
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18008/health', timeout=5)"]
+      start_period: 120s
+    volumes:
+      - matrix:/data
+      - ./private/homeserver.yaml:/config/homeserver.yaml:ro,Z
+      - ./private/registration.yaml:/config/registration.yaml:ro,z
+  turn:
+    image: docker.io/coturn/coturn:4
+    restart: unless-stopped
+    network_mode: host
+    entrypoint: ["turnserver"]
+    command: ["-c", "/etc/turnserver.conf"]
+    volumes:
+      - ./private/turnserver.conf:/etc/turnserver.conf:ro,Z
+  web:
+    image: docker.io/vectorim/element-web:v1.12.38
+    restart: unless-stopped
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "80"
+    ports:
+      - "127.0.0.1:18082:80"
+    volumes:
+      - ./private/element.json:/app/config.json:ro,Z
+  proxy:
+    image: docker.io/library/caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./private/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - ./private/tls:/tls:ro,z
+      - certificates:/data
+  livekit:
+    image: docker.io/livekit/livekit-server:v1.14.1
+    restart: unless-stopped
+    network_mode: host
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes:
+      - ./private/livekit.yaml:/etc/livekit.yaml:ro,Z
+  rtc-auth:
+    image: ghcr.io/element-hq/lk-jwt-service:0.11.0
+    restart: unless-stopped
+    network_mode: host
+    env_file: ./private/rtc.env
+    volumes:
+      - ./private/registration.yaml:/config/registration.yaml:ro,z
+      - ./private/sfu-secret:/config/sfu-secret:ro,Z
+      - ./private/trust:/trust:ro,Z
+volumes:
+  matrix: {}
+  certificates: {}

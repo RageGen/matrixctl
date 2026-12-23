@@ -1,0 +1,24 @@
+# Deployments may live in subdirectories.
+private/
+.matrixctl/
+backups/
+.matrixctl-restore.yaml
+compose.yaml.tmp
+.env
+.env.*
+*.key
+*.pem
+*.db
+*.db-*
+*.log
+
+# Build output and local tooling
+/target/
+/dist/
+/matrix-stack.tar.gz
+__pycache__/
+.venv/
+*.py[cod]
+/.agents/
+/.aws/
+/.codex/
